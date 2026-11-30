@@ -209,12 +209,24 @@ class MainActivity : ComponentActivity() {
 
     private fun bindStatus(root: View) {
         val live = root.findViewById<NeonProgressView>(R.id.progressLive) ?: return
+        // Real live progress: a simulated feed that wanders continuously;
+        // tapping still snaps it to a preset for a controlled look.
         val steps = floatArrayOf(0.2f, 0.55f, 0.842f, 0.95f)
         var i = 0
         live.setOnClickListener {
             i = (i + 1) % steps.size
             live.progress = steps[i]
         }
+        val ticker = object : Runnable {
+            var value = 0.1f
+            override fun run() {
+                value += 0.01f + value * 0.02f
+                if (value > 1f) value = 0f
+                live.progress = value
+                live.postDelayed(this, 60)
+            }
+        }
+        live.post(ticker)
     }
 
     private fun bindTheme(root: View) {

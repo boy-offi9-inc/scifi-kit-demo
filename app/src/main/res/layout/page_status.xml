@@ -61,7 +61,22 @@
                 android:layout_marginTop="14dp"
                 app:sfLabel="REACTOR OUTPUT"
                 app:sfProgress="0.46"
-                app:sfProgressSegmented="true" />
+                app:sfProgressStyle="cells" />
+
+            <com.boyoffi9.scifikit.NeonProgressView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:sfLabel="COOLANT TRANSFER"
+                app:sfProgress="0.62"
+                app:sfProgressStyle="hatch" />
+
+            <com.boyoffi9.scifikit.NeonProgressView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:sfLabel="PORT BULKHEAD PRESSURE VESSEL INTEGRITY STATUS"
+                app:sfProgress="0.55" />
         </LinearLayout>
     </com.boyoffi9.scifikit.HudFrameView>
 
@@ -96,6 +111,31 @@
             app:sfReadout="value"
             app:sfGaugeSweep="300"
             app:sfGaugeTicks="10" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <com.boyoffi9.scifikit.NeonGaugeView
+            android:id="@+id/gaugeRing"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            app:sfGaugeValue="0.45"
+            app:sfGaugeStyle="ring"
+            app:sfReadout="percent" />
+
+        <com.boyoffi9.scifikit.NeonGaugeView
+            android:id="@+id/gaugeBurst"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:layout_marginStart="16dp"
+            app:sfGaugeValue="0.45"
+            app:sfGaugeStyle="burst"
+            app:sfUnit="PWR" />
     </LinearLayout>
 
     <TextView

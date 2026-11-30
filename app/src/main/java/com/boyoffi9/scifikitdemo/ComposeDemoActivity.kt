@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,11 +51,14 @@ import com.boyoffi9.scifikit.core.GlitchMode
 import com.boyoffi9.scifikit.core.NeonAlertPainter.Severity
 import com.boyoffi9.scifikit.core.NeonBadgePainter.State
 import com.boyoffi9.scifikit.core.NeonGaugePainter.Readout
+import com.boyoffi9.scifikit.core.NeonGaugePainter.DialStyle
+import com.boyoffi9.scifikit.core.NeonProgressPainter.FillStyle
 import com.boyoffi9.scifikit.core.CardStyle
 import com.boyoffi9.scifikit.core.NeonStyle
 import com.boyoffi9.scifikit.core.RadarMode
 import com.boyoffi9.scifikit.core.SciFiPalette
 import com.boyoffi9.scifikit.core.TouchMode
+import kotlinx.coroutines.delay
 
 /** Jetpack Compose demo. Same look as the Views demo, same painters underneath. */
 class ComposeDemoActivity : ComponentActivity() {
@@ -232,6 +236,19 @@ private fun SectionLabel(text: String) {
     )
 }
 
+/** One demo panel: static HUD frame with a spaced content column. Every
+ *  section used to repeat this wrapper by hand — now they don't. */
+@Composable
+private fun DemoPanel(
+    accentColor: Color = Color(0xFF00E5FF),
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    HudFrame(modifier = modifier.fillMaxWidth(), accentColor = accentColor, sweep = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    }
+}
+
 @Composable
 private fun HudSection() {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -292,50 +309,26 @@ private fun TextSection() {
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionLabel("Glitch text")
-        HudFrame(
-            modifier = Modifier.fillMaxWidth(),
-            accentColor = Color(0xFFB388FF),
-            sweep = false,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModePicker(DecodeMode.entries, decode) { decode = it }
-                GlitchText(
-                    text = "ACCESS GRANTED // NODE 7F",
-                    fontSize = 20.sp,
-                    glitch = Calm,
-                    decode = decode.config,
-                    replayKey = replay,
-                )
-            }
+        DemoPanel(Color(0xFFB388FF)) {
+            ModePicker(DecodeMode.entries, decode) { decode = it }
+            GlitchText(
+                text = "ACCESS GRANTED // NODE 7F",
+                fontSize = 20.sp,
+                glitch = Calm,
+                decode = decode.config,
+                replayKey = replay,
+            )
         }
-        HudFrame(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { replay++ },
-            accentColor = Color(0xFFFFC400),
-            sweep = false,
-        ) {
+        DemoPanel(Color(0xFFFFC400), Modifier.clickable { replay++ }) {
             GlitchText(text = "REPLAY DECODE >", fontSize = 18.sp, glitch = Calm)
         }
-        HudFrame(
-            modifier = Modifier.fillMaxWidth(),
-            accentColor = Color(0xFFFF2D6F),
-            sweep = false,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModePicker(GlitchMode.entries, glitch) { glitch = it }
-                GlitchText(text = "INTRUSION DETECTED", fontSize = 22.sp, glitch = glitch.config)
-            }
+        DemoPanel(Color(0xFFFF2D6F)) {
+            ModePicker(GlitchMode.entries, glitch) { glitch = it }
+            GlitchText(text = "INTRUSION DETECTED", fontSize = 22.sp, glitch = glitch.config)
         }
-        HudFrame(
-            modifier = Modifier.fillMaxWidth(),
-            accentColor = Color(0xFF7CFFB2),
-            sweep = false,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModePicker(TouchMode.entries, touch) { touch = it }
-                GlitchText(text = "PRESS AND DRAG HERE", fontSize = 26.sp, glitch = Calm, touch = touch.config)
-            }
+        DemoPanel(Color(0xFF7CFFB2)) {
+            ModePicker(TouchMode.entries, touch) { touch = it }
+            GlitchText(text = "PRESS AND DRAG HERE", fontSize = 26.sp, glitch = Calm, touch = touch.config)
         }
     }
 }
@@ -346,18 +339,12 @@ private fun RadarSection() {
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionLabel("Holo radar")
-        HudFrame(
-        modifier = Modifier.fillMaxWidth(),
-        accentColor = Color(0xFF00E5FF),
-        sweep = false,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        DemoPanel {
             ModePicker(RadarMode.entries, radar) { radar = it }
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 HoloRadar(size = 180.dp, accentColor = Color(0xFF00E5FF), radar = radar.config)
             }
         }
-    }
     }
 }
 
@@ -368,12 +355,7 @@ private fun ButtonSection() {
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionLabel("Neon buttons")
-        HudFrame(
-        modifier = Modifier.fillMaxWidth(),
-        accentColor = Color(0xFF00E5FF),
-        sweep = false,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        DemoPanel {
             ModePicker(NeonStyle.entries, style) { style = it }
             NeonButton(
                 text = "ENGAGE",
@@ -390,7 +372,6 @@ private fun ButtonSection() {
             )
             Dim("TAPS: $taps")
         }
-    }
     }
 }
 
@@ -471,26 +452,36 @@ private fun CardSection() {
 @Composable
 private fun StatusSection() {
     var load by remember { mutableFloatStateOf(0.842f) }
+    // Real live progress: a simulated feed that wanders instead of static bars.
+    var live by remember { mutableFloatStateOf(0.1f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60)
+            live = (live + 0.008f + (live * 0.02f)) % 1.05f
+            if (live > 1f) live = 0f
+        }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionLabel("Neon progress")
-        HudFrame(modifier = Modifier.fillMaxWidth(), sweep = false) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                NeonProgress(label = "SYS. CORE LOAD", progress = load)
-                NeonProgress(label = "MEM. ALLOCATION", progress = 0.699f)
-                NeonProgress(label = "NET UPLINK", progress = 0.918f)
-                NeonProgress(label = "HULL INTEGRITY", progress = 0.78f, showPercent = false)
-                NeonProgress(label = "REACTOR OUTPUT", progress = 0.46f, segmented = true)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0.2f, 0.55f, 0.842f, 0.95f).forEach { p ->
-                        PickerText(
-                            text = "${(p * 100).toInt()}%",
-                            modifier = Modifier
-                                .background(Color(0xFF0B1218))
-                                .clickable { load = p }
-                                .padding(10.dp),
-                        )
-                    }
+        DemoPanel {
+            NeonProgress(label = "TELEMETRY FEED", progress = live)
+            NeonProgress(label = "SYS. CORE LOAD", progress = load)
+            NeonProgress(label = "MEM. ALLOCATION", progress = 0.699f)
+            NeonProgress(label = "NET UPLINK", progress = 0.918f)
+            NeonProgress(label = "HULL INTEGRITY", progress = 0.78f, showPercent = false)
+            NeonProgress(label = "PORT BULKHEAD PRESSURE VESSEL INTEGRITY STATUS", progress = 0.55f)
+            NeonProgress(label = "REACTOR OUTPUT", progress = 0.46f, style = FillStyle.Cells)
+            NeonProgress(label = "COOLANT TRANSFER", progress = 0.62f, style = FillStyle.Hatch)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0.2f, 0.55f, 0.842f, 0.95f).forEach { p ->
+                    PickerText(
+                        text = "${(p * 100).toInt()}%",
+                        modifier = Modifier
+                            .background(Color(0xFF0B1218))
+                            .clickable { load = p }
+                            .padding(10.dp),
+                    )
                 }
             }
         }
@@ -510,6 +501,13 @@ private fun StatusSection() {
                 ticks = 10,
                 modifier = Modifier.size(140.dp),
             )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            NeonGauge(progress = live, modifier = Modifier.size(120.dp), style = DialStyle.Ring, unit = "%")
+            NeonGauge(progress = live, modifier = Modifier.size(120.dp), style = DialStyle.Burst, unit = "PWR")
         }
 
         SectionLabel("Neon badges")
@@ -562,6 +560,14 @@ private val LiveColors = listOf(
 @Composable
 private fun LiveConfig() {
     var step by remember { mutableIntStateOf(0) }
+    // Reconfigure on tap, or on its own every few seconds so the page is
+    // alive even when nobody is touching it.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(3000)
+            step++
+        }
+    }
     val color = LiveColors[step % LiveColors.size]
     val mode = DecodeMode.entries[step % DecodeMode.entries.size]
 
