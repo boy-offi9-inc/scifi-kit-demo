@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -242,7 +243,7 @@ private fun SectionLabel(text: String) {
 private fun DemoPanel(
     accentColor: Color = Color(0xFF00E5FF),
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     HudFrame(modifier = modifier.fillMaxWidth(), accentColor = accentColor, sweep = false) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
