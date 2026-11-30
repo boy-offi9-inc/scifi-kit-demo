@@ -11,8 +11,8 @@ android {
         applicationId = "com.boyoffi9.scifikitdemo"
         minSdk = 21
         targetSdk = 34
-        versionCode = 9
-        versionName = "0.8.0"
+        versionCode = 10
+        versionName = "0.8.1"
     }
 
     buildFeatures {
@@ -28,6 +28,32 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    // Deterministic signing: CI decodes the committed-once keystore from repo
+    // secrets, so every release is signed with the SAME key and updates
+    // install over previous versions (ephemeral debug keystores made each
+    // release a signature mismatch). Local debug builds keep the debug key.
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("SCIFIKIT_KEYSTORE") ?: ""
+            val ksPass = System.getenv("SCIFIKIT_KS_PASS") ?: ""
+            if (ksPath.isNotEmpty() && ksPass.isNotEmpty() && file(ksPath).exists()) {
+                storeFile = file(ksPath)
+                storePassword = ksPass
+                keyAlias = System.getenv("SCIFIKIT_KEY_ALIAS") ?: "scifikit-demo"
+                keyPassword = ksPass
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            val ksPath = System.getenv("SCIFIKIT_KEYSTORE") ?: ""
+            if (ksPath.isNotEmpty() && file(ksPath).exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 }
 
