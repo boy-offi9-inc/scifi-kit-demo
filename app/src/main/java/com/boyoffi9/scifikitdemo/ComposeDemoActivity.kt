@@ -44,6 +44,8 @@ import com.boyoffi9.scifikit.compose.NeonAlert
 import com.boyoffi9.scifikit.compose.NeonBadge
 import com.boyoffi9.scifikit.compose.NeonButton
 import com.boyoffi9.scifikit.compose.NeonGauge
+import com.boyoffi9.scifikit.compose.SparklineHud
+import com.boyoffi9.scifikit.core.SparklineHudPainter
 import com.boyoffi9.scifikit.compose.NeonProgress
 import com.boyoffi9.scifikit.compose.SciFiCard
 import com.boyoffi9.scifikit.compose.SciFiTheme
@@ -120,6 +122,7 @@ private enum class DemoPage(val title: String) {
     Hud("HUD"),
     Text("TEXT"),
     Radar("RADAR"),
+    Graph("GRAPH"),
     Button("BUTTON"),
     Card("CARD"),
     Status("STATUS"),
@@ -169,6 +172,7 @@ private fun DemoRoot(onBack: () -> Unit) {
                     DemoPage.Hud -> HudSection()
                     DemoPage.Text -> TextSection()
                     DemoPage.Radar -> RadarSection()
+                    DemoPage.Graph -> SparklineSection()
                     DemoPage.Button -> ButtonSection()
                     DemoPage.Card -> CardSection()
                     DemoPage.Status -> StatusSection()
@@ -178,6 +182,7 @@ private fun DemoRoot(onBack: () -> Unit) {
                         HudSection()
                         TextSection()
                         RadarSection()
+                        SparklineSection()
                         ButtonSection()
                         CardSection()
                         StatusSection()
@@ -345,6 +350,62 @@ private fun RadarSection() {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 HoloRadar(size = 180.dp, accentColor = Color(0xFF00E5FF), radar = radar.config)
             }
+        }
+    }
+}
+
+@Composable
+private fun SparklineSection() {
+    // live sliding telemetry: a wave plus noise, pushed every 120 ms
+    val samples = remember { FloatArray(48) { i -> 0.5f + 0.3f * kotlin.math.sin(i / 6f) } }
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        var i = 0
+        while (true) {
+            kotlinx.coroutines.delay(120)
+            i++
+            samples.copyInto(samples, 0, 1)
+            samples[samples.size - 1] =
+                0.5f + 0.3f * kotlin.math.sin(i / 6f) + 0.08f * kotlin.math.sin(i / 1.7f)
+            tick++
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SectionLabel("Sparkline HUD")
+        DemoPanel {
+            SparklineHud(
+                data = samples,
+                label = "CPU LOAD",
+                unit = "%",
+                minValue = 0f,
+                maxValue = 1f,
+                warning = 0.85f,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        DemoPanel {
+            SparklineHud(
+                data = samples,
+                label = "NET I/O",
+                unit = "MB/s",
+                style = SparklineHudPainter.Style.Bars,
+                minValue = 0f,
+                maxValue = 1f,
+                gridRows = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        DemoPanel {
+            SparklineHud(
+                data = samples,
+                label = "TEMP",
+                unit = "\u00b0C",
+                style = SparklineHudPainter.Style.Line,
+                minValue = 0f,
+                maxValue = 1f,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

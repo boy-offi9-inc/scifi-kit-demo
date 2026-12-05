@@ -58,7 +58,7 @@ android {
 }
 
 dependencies {
-    implementation("com.github.boy-offi9-inc:scifi-ui-kit:v0.16.0")
+    implementation("com.github.boy-offi9-inc:scifi-ui-kit:v0.17.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.0")
 
