@@ -25,7 +25,7 @@ internal fun SparklineSection() {
     LaunchedEffect(Unit) {
         var i = 0
         while (true) {
-            delay(120)
+            delay(180)
             i++
             samples.copyInto(samples, 0, 1)
             samples[samples.size - 1] =

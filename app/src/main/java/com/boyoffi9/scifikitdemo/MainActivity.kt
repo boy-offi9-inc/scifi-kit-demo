@@ -213,7 +213,7 @@ class MainActivity : ComponentActivity() {
                 if (!live.isAttachedToWindow) return
                 i++
                 live.push(0.5f + 0.3f * kotlin.math.sin(i / 6f) + 0.08f * kotlin.math.sin(i / 1.7f))
-                live.postDelayed(this, 120)
+                live.postDelayed(this, 180)
             }
         }
         live.post(ticker)
