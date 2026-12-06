@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- chamfered HUD square, safe-zone centred -->
+    <path
+        android:pathData="M40,36 L64,36 L72,44 L72,64 L64,72 L40,72 L36,68 L36,44 Z"
+        android:strokeColor="#00E5FF" android:strokeWidth="3" android:fillColor="#00000000"/>
+    <!-- inner echo line -->
+    <path
+        android:pathData="M45,42 L62,42 L67,47 L67,63 L62,67 L45,67 L41,63 L41,47 Z"
+        android:strokeColor="#00E5FF" android:strokeAlpha="0.45" android:strokeWidth="2" android:fillColor="#00000000"/>
+    <!-- target dot -->
+    <path android:pathData="M54,50 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" android:fillColor="#00E5FF"/>
+    <!-- sweep tick -->
+    <path android:pathData="M54,40 L54,44" android:strokeColor="#00E5FF" android:strokeWidth="2"/>
+</vector>
