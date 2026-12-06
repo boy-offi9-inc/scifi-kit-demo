@@ -23,6 +23,7 @@ import com.boyoffi9.scifikit.HoloRadarView
 import com.boyoffi9.scifikit.HudFrameView
 import com.boyoffi9.scifikit.NeonButtonView
 import com.boyoffi9.scifikit.NeonProgressView
+import com.boyoffi9.scifikit.SparklineHudView
 import com.boyoffi9.scifikit.core.DecodeMode
 import com.boyoffi9.scifikit.core.GlitchMode
 import com.boyoffi9.scifikit.core.NeonStyle
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
         Page("HUD", R.layout.page_hud),
         Page("TEXT", R.layout.page_text),
         Page("RADAR", R.layout.page_radar),
+        Page("GRAPH", R.layout.page_graph),
         Page("BUTTON", R.layout.page_button),
         Page("CARD", R.layout.page_card),
         Page("STATUS", R.layout.page_status),
@@ -81,7 +83,11 @@ class MainActivity : ComponentActivity() {
             insets
         }
         palette = sciFiPalette()
-        findViewById<TextView>(R.id.kitVersion)?.text = "v0.9"
+        // version chip reads the real app version so it can never go stale again
+        val ver = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+        } catch (_: Exception) { "?" }
+        findViewById<TextView>(R.id.kitVersion)?.text = "v$ver"
         intent?.getStringExtra(EXTRA_PAGE)?.let { name ->
             pages.indexOfFirst { it.title.equals(name, true) }.takeIf { it >= 0 }?.let { currentPage = it }
         }
@@ -142,6 +148,7 @@ class MainActivity : ComponentActivity() {
         container.addView(root)
         bindText(root)
         bindRadar(root)
+        bindGraph(root)
         bindButton(root)
         bindStatus(root)
         bindTheme(root)
@@ -196,6 +203,22 @@ class MainActivity : ComponentActivity() {
         bindPicker(root, R.id.radarPicker, RadarMode.entries) { sample.radar = it.config }
     }
 
+    private fun bindGraph(root: View) {
+        val live = root.findViewById<SparklineHudView>(R.id.sparkLive) ?: return
+        // Live sliding telemetry, same wave the Compose GRAPH tab runs.
+        // Self-stops when the view leaves the window (page switch/recreate).
+        var i = 0
+        val ticker = object : Runnable {
+            override fun run() {
+                if (!live.isAttachedToWindow) return
+                i++
+                live.push(0.5f + 0.3f * kotlin.math.sin(i / 6f) + 0.08f * kotlin.math.sin(i / 1.7f))
+                live.postDelayed(this, 120)
+            }
+        }
+        live.post(ticker)
+    }
+
     private fun bindButton(root: View) {
         val sample = root.findViewById<NeonButtonView>(R.id.neonSample) ?: return
         val count = root.findViewById<TextView>(R.id.neonCount)
@@ -220,6 +243,7 @@ class MainActivity : ComponentActivity() {
         val ticker = object : Runnable {
             var value = 0.1f
             override fun run() {
+                if (!live.isAttachedToWindow) return
                 value += 0.01f + value * 0.02f
                 if (value > 1f) value = 0f
                 live.progress = value

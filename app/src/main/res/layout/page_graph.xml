@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Text.SectionLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:text="SPARKLINE HUD"
+        android:textColor="?attr/sfThemeDim" />
+
+    <com.boyoffi9.scifikit.HudFrameView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="20dp"
+        app:sfAccentColor="#00E5FF"
+        app:sfSweep="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.boyoffi9.scifikit.SparklineHudView
+                android:id="@+id/sparkLive"
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                app:sfLabel="CPU LOAD"
+                app:sfUnit="%"
+                app:sfMinValue="0"
+                app:sfMaxValue="1"
+                app:sfWarningAt="0.85"
+                app:sfGridRows="3"
+                app:sfSparkStyle="area"
+                app:sfSparkSamples="48" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Live sliding telemetry — the head dot carries the latest sample."
+                android:textColor="?attr/sfThemeDim"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </com.boyoffi9.scifikit.HudFrameView>
+
+    <com.boyoffi9.scifikit.HudFrameView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:padding="20dp"
+        app:sfAccentColor="#7CFFB2"
+        app:sfSweep="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.boyoffi9.scifikit.SparklineHudView
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                app:sfLabel="NET I/O"
+                app:sfUnit="MB/s"
+                app:sfMinValue="0"
+                app:sfMaxValue="1"
+                app:sfGridRows="2"
+                app:sfSparkStyle="bars"
+                app:sfSparkSamples="48"
+                app:sfSparkSeed="1.2" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Bars style — same painter, different column render."
+                android:textColor="?attr/sfThemeDim"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </com.boyoffi9.scifikit.HudFrameView>
+
+    <com.boyoffi9.scifikit.HudFrameView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:padding="20dp"
+        app:sfAccentColor="#FFC400"
+        app:sfSweep="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.boyoffi9.scifikit.SparklineHudView
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                app:sfLabel="TEMP"
+                app:sfUnit="&#176;C"
+                app:sfMinValue="0"
+                app:sfMaxValue="1"
+                app:sfGridRows="3"
+                app:sfSparkStyle="line"
+                app:sfSparkSamples="48"
+                app:sfSparkSeed="2.4" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Line style — glowing polyline with a warning threshold option."
+                android:textColor="?attr/sfThemeDim"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </com.boyoffi9.scifikit.HudFrameView>
+
+</LinearLayout>

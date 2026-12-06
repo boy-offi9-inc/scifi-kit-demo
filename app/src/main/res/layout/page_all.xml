@@ -237,6 +237,36 @@
     </com.boyoffi9.scifikit.HudFrameView>
 
 
+    <TextView
+        style="@style/Text.SectionLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:text="SPARKLINE HUD"
+        android:textColor="?attr/sfThemeDim" />
+
+    <com.boyoffi9.scifikit.HudFrameView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:padding="20dp"
+        app:sfAccentColor="#00E5FF"
+        app:sfSweep="false">
+
+        <com.boyoffi9.scifikit.SparklineHudView
+            android:id="@+id/sparkLive"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            app:sfLabel="CPU LOAD"
+            app:sfUnit="%"
+            app:sfMinValue="0"
+            app:sfMaxValue="1"
+            app:sfWarningAt="0.85"
+            app:sfGridRows="3"
+            app:sfSparkStyle="area"
+            app:sfSparkSamples="48" />
+    </com.boyoffi9.scifikit.HudFrameView>
+
     <!-- Status components -->
 <TextView
         style="@style/Text.SectionLabel"
