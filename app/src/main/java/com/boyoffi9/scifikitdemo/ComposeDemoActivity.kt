@@ -371,11 +371,15 @@ private fun SparklineSection() {
         }
     }
 
+    // snapshot on every tick so the panels recompose — mutating the array in
+    // place is invisible to Compose (identity-based equality)
+    val data = remember(tick) { samples.copyOf() }
+
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionLabel("Sparkline HUD")
         DemoPanel {
             SparklineHud(
-                data = samples,
+                data = data,
                 label = "CPU LOAD",
                 unit = "%",
                 minValue = 0f,
@@ -386,7 +390,7 @@ private fun SparklineSection() {
         }
         DemoPanel {
             SparklineHud(
-                data = samples,
+                data = data,
                 label = "NET I/O",
                 unit = "MB/s",
                 style = SparklineHudPainter.Style.Bars,
@@ -398,7 +402,7 @@ private fun SparklineSection() {
         }
         DemoPanel {
             SparklineHud(
-                data = samples,
+                data = data,
                 label = "TEMP",
                 unit = "\u00b0C",
                 style = SparklineHudPainter.Style.Line,
