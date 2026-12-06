@@ -11,8 +11,8 @@ android {
         applicationId = "com.boyoffi9.scifikitdemo"
         minSdk = 21
         targetSdk = 34
-        versionCode = 12
-        versionName = "0.9.1"
+        versionCode = 13
+        versionName = "0.9.2"
     }
 
     buildFeatures {
@@ -58,7 +58,7 @@ android {
 }
 
 dependencies {
-    implementation("com.github.boy-offi9-inc:scifi-ui-kit:v0.17.1")
+    implementation("com.github.boy-offi9-inc:scifi-ui-kit:v0.17.3")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.0")
 
